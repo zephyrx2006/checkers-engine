@@ -32,43 +32,44 @@ def ev(b):
 def cap(b,sd,pos):
  p=b[pos];kg=p in(2,4)
  dl=J[0][pos]+J[1][pos] if kg else J[0][pos] if sd==1 else J[1][pos]
- fo=(3,4) if sd==1 else(1,2);o=[]
+ fo=(3,4)if sd==1 else(1,2);o=[]
  for t,m in dl:
   if b[m] in fo and b[t]==0:
-   n=list(b);n[t]=n[pos];n[pos]=0;n[m]=0
+   n=bytearray(b);n[t]=n[pos];n[pos]=0;n[m]=0
    if sd==1 and t//4==7 and p==1 or sd==-1 and t//4==0 and p==3:
-    n[t]=2 if sd==1 else 4;o.append(((pos,t),tuple(n)));continue
-   c=cap(tuple(n),sd,t)
+    n[t]=2 if sd==1 else 4;o.append(((pos,t),bytes(n)));continue
+   c=cap(bytes(n),sd,t)
    if c:
     for pa,bd in c:o.append(((pos,)+pa,bd))
-   else:o.append(((pos,t),tuple(n)))
+   else:o.append(((pos,t),bytes(n)))
  return o
 def gen(b,sd):
  c=[]
  for i,p in enumerate(b):
-  if sd==1 and p in(1,2) or sd==-1 and p in(3,4):c+=cap(b,sd,i)
+  if sd==1 and 0<p<3 or sd==-1 and p>2:c+=cap(b,sd,i)
  if c:return c
  o=[]
  for i,p in enumerate(b):
-  if sd==1 and p in(1,2) or sd==-1 and p in(3,4):
+  if sd==1 and 0<p<3 or sd==-1 and p>2:
    dl=S[0][i]+S[1][i] if p in(2,4) else S[0][i] if sd==1 else S[1][i]
    for t in dl:
     if b[t]==0:
-     n=list(b);n[t]=n[i];n[i]=0
+     n=bytearray(b);n[t]=n[i];n[i]=0
      if sd==1 and t//4==7 and p==1:n[t]=2
      if sd==-1 and t//4==0 and p==3:n[t]=4
-     o.append(((i,t),tuple(n)))
+     o.append(((i,t),bytes(n)))
  return o
-T={};ND=0;BG=15000;KL=[[0,0] for _ in range(64)]
+T={};ND=0;BG=20000;KL=[[0,0] for _ in range(64)]
 class X(Exception):pass
 def qs(b,sd,a,be,pl):
  global ND
  c=[];h=False
  for i,p in enumerate(b):
-  if sd==1 and p in(1,2) or sd==-1 and p in(3,4):
+  if sd==1 and 0<p<3 or sd==-1 and p>2:
    c+=cap(b,sd,i)
-   dl=S[0][i]+S[1][i] if p in(2,4) else S[0][i] if sd==1 else S[1][i]
-   if any(b[t]==0 for t in dl):h=True
+   if not c:
+    dl=S[0][i]+S[1][i] if p in(2,4) else S[0][i] if sd==1 else S[1][i]
+    if any(b[t]==0 for t in dl):h=True
  if not c:return -100000+pl if not h else sd*ev(b)+6
  ND+=1
  if ND>BG:raise X
@@ -89,12 +90,12 @@ def sr(b,sd,d,a,be,pl):
   if fl==0:return v
   if fl==1 and v>=be:return v
   if fl==2 and v<=a:return v
+ if d<=0:return qs(b,sd,a,be,pl)
  mv=gen(b,sd)
  if not mv:return-100000+pl
- if d<=0:return qs(b,sd,a,be,pl)
  tm=t[3] if t else None
  kk=KL[pl]
- mv.sort(key=lambda m:(0 if tm and m[0]==tm else 1,-(len(m[0])>2 or abs(m[0][1]//4-m[0][0]//4)==2),0 if m[0][0]*32+m[0][1] in kk else 1))
+ mv.sort(key=lambda m:(m[0]!=tm,-abs(m[0][1]//4-m[0][0]//4),m[0][0]*32+m[0][1] not in kk))
  bs=-10**9;bm=None;al=a;fi=1
  for pa,nb in mv:
   if fi:v=-sr(nb,-sd,d-1,-be,-al,pl+1);fi=0
@@ -114,7 +115,7 @@ def sq(i):
  r=i//4;return 'abcdefgh'[(i%4)*2+r%2]+str(r+1)
 def choose(pos,legal):
  mp={'.':0,'b':1,'B':2,'w':3,'W':4}
- f=pos.split();b=tuple(mp[c] for c in f[0]);sd=1 if f[1]=='b' else-1
+ f=pos.split();b=bytes(mp[c] for c in f[0]);sd=1 if f[1]=='b' else-1
  def pa(m):
   o=[]
   for j in range(0,len(m),2):
