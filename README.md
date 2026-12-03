@@ -1,8 +1,11 @@
+[![make.fun · tiny-checkers-01-run-20261201](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/zephyrx2006/checkers-engine/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/zephyrx2006/checkers-engine/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+
 # Tiny Checkers Engine
 
 A checkers (English draughts) engine in a single 4,096-byte `main.py`,
-standard library only. It plays the make.fun gauntlet through the env
-at `MAKEFUN_ENV_URL`.
+standard library only. It plays the [make.fun](https://make.fun/bounty/tiny-checkers-01-run-20261201) gauntlet through the env at `MAKEFUN_ENV_URL`.
 
 ## How it works
 
@@ -14,28 +17,14 @@ at `MAKEFUN_ENV_URL`.
 - Evaluation: man 100, king 200, plus piece-square terms (advancement,
   back-rank guard, centre).
 - Fixed node budget per move (15,000 nodes, iterative deepening), never
-  a clock and no randomness, so a replay of a trial plays the same moves.
+  a clock and no randomness, so a replay plays the same moves.
 
-## Practice results (kit scorer, Elo per trial)
+## Practice results (kit scorer)
 
-| version | trial-0 | trial-1 | trial-2 | mean | think used |
-|---|---|---|---|---|---|
-| 10k nodes | 989 | — | — | 989 | ~120 s |
-| 20k nodes | 1150 | 1142 | 1066 | 1119 | 274–293 s |
-| 20k + killers/history | 1179 | 1089 | 1056 | 1108 | 318–350 s |
-| 20k + killers + PVS | 1109 | 1204 | 1122 | 1145 | 261–340 s |
-| 20k + killers + PVS, king 250 | 1077 | 1055 | — | 1066 | 263–298 s |
-| **15k + killers + PVS (submitted)** | **1118** | **1118** | — | **1118** | **203–207 s** |
-
-The 20k-node PVS version scores ~38 Elo more on trials 0–1, but its
-think time reached 340 s of the 360 s trial clock; the 15k version
-gives up that margin for a large clock-safety margin in the 1-CPU
-sandbox. King 250 tested worse than king 200 and was rejected.
-
-Per level (submitted version, trials 0–1, 48 games): depth-6 (1087)
-8 wins, 24 draws, 5 losses; depth-8 (1235) 0 wins, 3 draws, 2 losses;
-nodes-32k (1285) 0 wins, 4 draws, 2 losses; the odds levels (1586+)
-were not reached.
+Submitted version (15k nodes + killers + PVS): trial-0 Elo 1118,
+trial-1 Elo 1118, mean 1118, think 203-207 s of 360 s.
+Per level (trials 0-1, 48 games): depth-6 (1087) 8W 24D 5L;
+depth-8 (1235) 0W 3D 2L; nodes-32k (1285) 0W 4D 2L.
 
 ## Run
 
@@ -53,8 +42,7 @@ It loops `POST /game` and `POST /move` until the env answers
 - Determinism: a 40-position sequence replayed from a fresh process
   state gives identical moves; max single-move wall time 0.28 s
   (limit 10 s); no clock, no randomness, no file reads in `main.py`.
-- Sizes: `main.py` 4,057 bytes, whole entry 6,598 bytes (caps 4,096 /
-  8,192).
+- Sizes: `main.py` 4,057 bytes (cap 4,096).
 
 ## License
 
